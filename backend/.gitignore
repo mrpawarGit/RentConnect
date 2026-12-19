@@ -1,3 +1,8 @@
 node_modules/
 .env
-.env.production
+.env.*
+!.env.example
+uploads/*
+!uploads/.gitkeep
+coverage/
+*.log

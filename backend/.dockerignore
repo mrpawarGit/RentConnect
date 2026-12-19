@@ -1,0 +1,12 @@
+node_modules
+.git
+.github
+.env
+.env.*
+!.env.example
+uploads/*
+!uploads/.gitkeep
+coverage
+tests
+docs
+*.log

@@ -1,27 +1,49 @@
 {
-  "name": "backend",
-  "version": "1.0.0",
-  "description": "Tenant-Landlord Communication Platform backend",
+  "name": "rentconnect-backend",
+  "version": "2.0.0",
+  "description": "RentConnect - Tenant-Landlord Property Management and Communication Platform (backend)",
   "main": "server.js",
-  "scripts": {
-    "dev": "nodemon server.js",
-    "start": "node server.js",
-    "test": "echo \"No tests specified\" && exit 0"
+  "private": true,
+  "engines": {
+    "node": ">=18"
   },
-  "keywords": [],
-  "author": "",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js",
+    "seed": "npm run seed:admin",
+    "seed:admin": "node seeders/adminSeeder.js",
+    "migrate": "node scripts/migrateLegacy.js",
+    "test": "jest --runInBand --forceExit",
+    "lint": "eslint .",
+    "format": "prettier --write ."
+  },
   "license": "ISC",
-  "type": "commonjs",
   "dependencies": {
-    "bcryptjs": "^3.0.2",
-    "cors": "^2.8.5",
-    "dotenv": "^17.2.1",
-    "express": "^4.18.3",
-    "jsonwebtoken": "^9.0.2",
-    "mongodb": "^6.18.0",
-    "mongoose": "^8.17.2",
-    "multer": "^2.0.2",
-    "nodemon": "^3.1.10",
-    "socket.io": "^4.8.1"
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "exceljs": "^4.4.0",
+    "express": "^4.22.3",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
+    "joi": "^18.3.2",
+    "joi-to-swagger": "^6.2.0",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^8.24.15",
+    "multer": "^2.5.0",
+    "node-cron": "^4.6.0",
+    "pdfkit": "^0.15.2",
+    "socket.io": "^4.8.4",
+    "swagger-ui-express": "^5.0.1",
+    "winston": "^3.19.0"
+  },
+  "devDependencies": {
+    "eslint": "^8.57.1",
+    "jest": "^30.5.2",
+    "mongodb-memory-server": "^12.0.0",
+    "nodemon": "^3.1.14",
+    "prettier": "^3.10.3",
+    "socket.io-client": "^4.8.4",
+    "supertest": "^7.3.2"
   }
 }

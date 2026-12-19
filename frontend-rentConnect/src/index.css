@@ -1,52 +1,53 @@
-/* src/index.css */
-@import "tailwindcss";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
-:root {
-  --color-bg: #ffffff;
-  --color-text: #000000;
-  --color-primary: #000000;
-  --color-primary-hover: #444444;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-slate-50 text-slate-700 antialiased;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply text-slate-900 tracking-tight;
+  }
+  :focus-visible {
+    @apply outline-none ring-2 ring-brand-500 ring-offset-2 ring-offset-white;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
 }
 
-.dark {
-  --color-bg: #000000;
-  --color-text: #ffffff;
-  --color-primary: #ffffff;
-  --color-primary-hover: #dddddd;
-}
-
-/* Custom utility classes */
-.bg-bg {
-  background-color: var(--color-bg);
-}
-
-.text-primary {
-  color: var(--color-primary);
-}
-
-.bg-primary {
-  background-color: var(--color-primary);
-}
-
-.border-primary {
-  border-color: var(--color-primary);
-}
-
-.bg-primary-hover:hover {
-  background-color: var(--color-primary-hover);
-}
-
-/* Apply base styles */
-body {
-  background-color: var(--color-bg);
-  color: var(--color-text);
-}
-
-/* Ensure white text on primary buttons */
-.bg-primary {
-  color: white;
-}
-
-.dark .bg-primary {
-  color: black;
+@layer components {
+  .card {
+    @apply rounded-2xl border border-slate-200 bg-white shadow-card;
+  }
+  .input {
+    @apply block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-100 disabled:cursor-not-allowed disabled:bg-slate-100;
+  }
+  .input-error {
+    @apply border-rose-400 focus:border-rose-500 focus:ring-rose-100;
+  }
+  .label {
+    @apply mb-1.5 block text-sm font-medium text-slate-700;
+  }
+  .gradient-text {
+    @apply bg-gradient-to-r from-brand-600 via-indigo-500 to-accent-500 bg-clip-text text-transparent;
+  }
+  .section {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
 }

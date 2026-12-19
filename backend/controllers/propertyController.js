@@ -1,197 +1,37 @@
-// backend/controllers/propertyController.js
-const Property = require("../models/Property");
-const User = require("../models/User");
+'use strict';
+const asyncHandler = require('../utils/asyncHandler');
+const R = require('../utils/ApiResponse');
+const svc = require('../services/propertyService');
 
-/* ---------------------- CREATE PROPERTY (LANDLORD) ---------------------- */
-exports.createProperty = async (req, res) => {
-  try {
-    const { title, address, description, rentAmount, tenants = [] } = req.body;
-    if (!title || !address || !rentAmount) {
-      return res
-        .status(400)
-        .json({ message: "title, address, rentAmount required" });
-    }
-
-    // ensure any provided tenants exist and are tenants
-    let tenantIds = [];
-    if (tenants && tenants.length) {
-      const found = await User.find(
-        { _id: { $in: tenants }, role: "tenant" },
-        "_id"
-      );
-      tenantIds = found.map((u) => u._id);
-    }
-
-    const property = await Property.create({
-      title,
-      address,
-      description,
-      rentAmount,
-      landlord: req.user.id,
-      tenants: tenantIds,
-    });
-
-    const populated = await Property.findById(property._id)
-      .populate("tenants", "name email")
-      .populate("landlord", "name email");
-
-    res.status(201).json(populated);
-  } catch (err) {
-    res.status(500).json({ message: "Server error", error: err.message });
-  }
-};
-
-/* ------------------- LIST PROPERTIES FOR THIS LANDLORD ------------------ */
-exports.getPropertiesForLandlord = async (req, res) => {
-  try {
-    const properties = await Property.find({ landlord: req.user.id })
-      .sort({ createdAt: -1 })
-      .populate("tenants", "name email")
-      .populate("landlord", "name email");
-
-    res.json(properties);
-  } catch (err) {
-    res.status(500).json({ message: "Server error", error: err.message });
-  }
-};
-
-/* --------------------------- LANDLORD DASHBOARD ------------------------- */
-exports.getLandlordDashboard = async (req, res) => {
-  try {
-    const properties = await Property.find({ landlord: req.user.id }).populate(
-      "tenants",
-      "name email"
-    );
-
-    res.json({
-      message: "Landlord dashboard data",
-      counts: {
-        properties: properties.length,
-        tenants: properties.reduce((n, p) => n + p.tenants.length, 0),
-      },
-      properties,
-    });
-  } catch (err) {
-    res.status(500).json({ message: "Server error", error: err.message });
-  }
-};
-
-/* ----------------------------- TENANT DASHBOARD ------------------------- */
-exports.getTenantDashboard = async (req, res) => {
-  try {
-    const properties = await Property.find({ tenants: req.user.id }).populate(
-      "landlord",
-      "name email"
-    );
-
-    res.json({
-      message: "Tenant dashboard data",
-      counts: { properties: properties.length },
-      properties,
-    });
-  } catch (err) {
-    res.status(500).json({ message: "Server error", error: err.message });
-  }
-};
-
-/* ------------------------ ADD TENANT BY EMAIL (LANDLORD) ---------------- */
-exports.addTenantByEmail = async (req, res) => {
-  try {
-    const { id } = req.params; // property id
-    const { email } = req.body;
-    if (!email) return res.status(400).json({ message: "email required" });
-
-    // ensure property belongs to landlord
-    const property = await Property.findOne({ _id: id, landlord: req.user.id });
-    if (!property)
-      return res
-        .status(404)
-        .json({ message: "Property not found or not yours" });
-
-    // find tenant user
-    const tenant = await User.findOne({ email, role: "tenant" });
-    if (!tenant)
-      return res
-        .status(404)
-        .json({ message: "No tenant user with this email" });
-
-    // add if not already present
-    if (!property.tenants.map(String).includes(String(tenant._id))) {
-      property.tenants.push(tenant._id);
-      await property.save();
-    }
-
-    const populated = await Property.findById(property._id).populate(
-      "tenants",
-      "name email"
-    );
-    res.json(populated);
-  } catch (err) {
-    res.status(500).json({ message: "Server error", error: err.message });
-  }
-};
-
-/* ------------------------ REMOVE TENANT (LANDLORD) ---------------------- */
-exports.removeTenant = async (req, res) => {
-  try {
-    const { id, tenantId } = req.params; // property id & tenant id
-    const property = await Property.findOne({ _id: id, landlord: req.user.id });
-    if (!property)
-      return res
-        .status(404)
-        .json({ message: "Property not found or not yours" });
-
-    property.tenants = property.tenants.filter(
-      (t) => String(t) !== String(tenantId)
-    );
-    await property.save();
-
-    const populated = await Property.findById(property._id).populate(
-      "tenants",
-      "name email"
-    );
-    res.json(populated);
-  } catch (err) {
-    res.status(500).json({ message: "Server error", error: err.message });
-  }
-};
-
-/* ------------------------- UPDATE PROPERTY (BASIC) ---------------------- */
-exports.updateProperty = async (req, res) => {
-  try {
-    const { id } = req.params;
-    const { title, address, description, rentAmount } = req.body;
-
-    const property = await Property.findOneAndUpdate(
-      { _id: id, landlord: req.user.id },
-      { $set: { title, address, description, rentAmount } },
-      { new: true }
-    ).populate("tenants", "name email");
-
-    if (!property)
-      return res
-        .status(404)
-        .json({ message: "Property not found or not yours" });
-    res.json(property);
-  } catch (err) {
-    res.status(500).json({ message: "Server error", error: err.message });
-  }
-};
-
-/* ------------------------- DELETE PROPERTY (LANDLORD) ------------------- */
-exports.deleteProperty = async (req, res) => {
-  try {
-    const { id } = req.params;
-    const doc = await Property.findOneAndDelete({
-      _id: id,
-      landlord: req.user.id,
-    });
-    if (!doc)
-      return res
-        .status(404)
-        .json({ message: "Property not found or not yours" });
-    res.json({ ok: true });
-  } catch (err) {
-    res.status(500).json({ message: "Server error", error: err.message });
-  }
-};
+exports.list = asyncHandler(async (req, res) => {
+  const { items, meta } = await svc.list(req.user, req.query);
+  R.ok(res, items, 'Properties fetched', meta);
+});
+exports.get = asyncHandler(async (req, res) => R.ok(res, await svc.getById(req.user, req.params.id)));
+exports.create = asyncHandler(async (req, res) => R.created(res, await svc.create(req.user, req.body, req), 'Property created'));
+exports.update = asyncHandler(async (req, res) => R.ok(res, await svc.update(req.user, req.params.id, req.body, req), 'Property updated'));
+exports.remove = asyncHandler(async (req, res) => {
+  const r = await svc.remove(req.user, req.params.id, req);
+  R.ok(res, r, r.archived ? 'Property archived' : 'Property deleted');
+});
+exports.reactivate = asyncHandler(async (req, res) =>
+  R.ok(res, await svc.reactivate(req.user, req.params.id, req), 'Property reactivated')
+);
+exports.addTenant = asyncHandler(async (req, res) =>
+  R.ok(res, await svc.addTenant(req.user, req.params.id, req.body, req), 'Tenant added')
+);
+exports.removeTenant = asyncHandler(async (req, res) =>
+  R.ok(res, await svc.removeTenant(req.user, req.params.id, req.params.tenantId, req), 'Tenant removed')
+);
+exports.addImages = asyncHandler(async (req, res) =>
+  R.ok(res, await svc.addImages(req.user, req.params.id, req.uploadedUrls || []), 'Images uploaded')
+);
+exports.adminSetStatus = asyncHandler(async (req, res) =>
+  R.ok(res, await svc.adminSetStatus(req.user, req.params.id, req.body.status, req), 'Property status updated')
+);
+exports.myTenancies = asyncHandler(async (req, res) => R.ok(res, await svc.myTenancies(req.user.id)));
+exports.landlordTenants = asyncHandler(async (req, res) => {
+  const { items, meta } = await svc.landlordTenants(req.user, req.query);
+  R.ok(res, items, 'Tenants fetched', meta);
+});
+exports.tenantDetail = asyncHandler(async (req, res) => R.ok(res, await svc.tenantDetail(req.user, req.params.id)));

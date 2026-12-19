@@ -1,14 +1,5 @@
-# Build outputs
-dist/
-.netlify/
-
-# Environment variables
-.env.local
-.env.production
+node_modules
+dist
 .env
-
-# Dependencies
-node_modules/
-
-# OS files
-.DS_Store
+.env.*
+!.env.example
