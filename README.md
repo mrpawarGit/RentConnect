@@ -15,11 +15,11 @@ RentConnect brings invoices, **owner-verified rent payments**, maintenance reque
 
 | Landing page | Sign in (Tenant · Owner · Admin) |
 |---|---|
-| ![Landing page](frontend/docs/screenshots/landing-top.png) | ![Sign in](frontend/docs/screenshots/login.png) |
+| ![Landing page](https://github.com/mrpawarGit/RentConnect/blob/main/frontend-rentConnect/docs/screenshots/landing-top.png)| ![Sign in](https://github.com/mrpawarGit/RentConnect/blob/main/frontend-rentConnect/docs/screenshots/login.png) |
 | **Owner dashboard** | **Reviewing a payment claim** |
-| ![Owner dashboard](frontend/docs/screenshots/owner-dashboard.png) | ![Payment review](frontend/docs/screenshots/owner-invoice-review.png) |
+| ![Owner dashboard](https://github.com/mrpawarGit/RentConnect/blob/main/frontend-rentConnect/docs/screenshots/owner-dashboard.png) | ![Payment review](https://github.com/mrpawarGit/RentConnect/blob/main/frontend-rentConnect/docs/screenshots/owner-invoice-review.png) |
 | **Live chat** | **Tenant dashboard** |
-| ![Chat](frontend/docs/screenshots/owner-chat-open.png) | ![Tenant dashboard](frontend/docs/screenshots/tenant-dashboard.png) |
+| ![Chat](https://github.com/mrpawarGit/RentConnect/blob/main/frontend-rentConnect/docs/screenshots/owner-chat-open.png) | ![Tenant dashboard](https://github.com/mrpawarGit/RentConnect/blob/main/frontend-rentConnect/docs/screenshots/tenant-dashboard.png) |
 
 ---
 
@@ -88,7 +88,7 @@ RentConnect has three roles. What each person can see and do is enforced by the 
 - Seeded and admin-created accounts must **change their temporary password** at first sign-in.
 - Sensitive actions (role changes, suspensions, payment verification, invoice corrections) are recorded in the audit log.
 
-For the full permission-by-permission breakdown, see [`backend/docs/AUTHORIZATION_MATRIX.md`](backend/docs/AUTHORIZATION_MATRIX.md).
+For the full permission-by-permission breakdown, see [`backend/docs/AUTHORIZATION_MATRIX.md`](https://github.com/mrpawarGit/RentConnect/blob/main/backend/docs/AUTHORIZATION_MATRIX.md).
 
 ---
 
