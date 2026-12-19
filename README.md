@@ -1,4 +1,4 @@
-# RentConnect - [Live🌐](https://rent-connect-kappa.vercel.app/)
+# RentConnect - [Live](https://rent-connect-kappa.vercel.app/)🌐
 *A modern tenant/landlord platform for rent, repairs and real time communication.*
 
 <img width="947" height="473" alt="image" src="https://github.com/user-attachments/assets/fb7ac417-000c-4746-8819-0876830a2cfc" />
